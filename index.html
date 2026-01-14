@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPTX Scan Pro | Análise de Apresentações</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="container nav-container">
+            <div class="logo">
+                <span class="logo-icon">✨</span>
+                <span class="logo-text">Brand<span class="accent">Guard</span> AI</span>
+                <span class="tagline">Enterprise Compliance</span>
+            </div>
+            <div class="header-stats hidden" id="top-roi-stats">
+                <div class="mini-stat">
+                    <span class="stat-label">Conformidade</span>
+                    <span class="stat-value" id="header-compliance">--%</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="stat-label">ROI Est.</span>
+                    <span class="stat-value" id="header-roi">$0</span>
+                </div>
+            </div>
+            <nav>
+                <a href="#rules" class="nav-link">Diretrizes</a>
+                <button class="btn-primary" onclick="window.location.reload()">Novo Scan</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="badge">V3.0 Enterprise</div>
+                <h1>Auditoria de Marca <span class="accent">Automatizada</span></h1>
+                <p>Garanta consistência total, acessibilidade e integridade visual em segundos. Reduza o tempo de
+                    revisão manual e impulsione o ROI da sua marca.</p>
+            </div>
+
+            <!-- Dashboard de ROI Simulado -->
+            <div class="roi-dashboard hidden" id="roi-dashboard">
+                <div class="roi-card">
+                    <div class="roi-icon">⏱️</div>
+                    <div class="roi-data">
+                        <span class="roi-value" id="roi-time-saved">0h</span>
+                        <span class="roi-label">Tempo de Revisão Economizado</span>
+                    </div>
+                </div>
+                <div class="roi-card">
+                    <div class="roi-icon">🛡️</div>
+                    <div class="roi-data">
+                        <span class="roi-value" id="roi-risk-detection">0</span>
+                        <span class="roi-label">Riscos de Marca Mitigados</span>
+                    </div>
+                </div>
+                <div class="roi-card highlight">
+                    <div class="roi-icon">📈</div>
+                    <div class="roi-data">
+                        <span class="roi-value" id="roi-revenue-impact">+0%</span>
+                        <span class="roi-label">Impacto Estimado em Receita</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="upload">Upload PPTX</button>
+                <button class="tab-btn" data-tab="link">Google Slides Link</button>
+            </div>
+
+            <div class="tab-content active" id="upload-tab">
+                <div class="drop-zone" id="drop-zone">
+                    <div class="drop-zone-content">
+                        <span class="drop-icon">📁</span>
+                        <h3>Arraste seu arquivo aqui</h3>
+                        <p>ou clique para selecionar (Apenas .pptx)</p>
+                        <input type="file" id="pptx-input" accept=".pptx" hidden>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="link-tab">
+                <div class="link-input-group">
+                    <input type="text" id="slides-url" placeholder="Cole o link do Google Slides aqui...">
+                    <button id="analyze-link-btn" class="btn-analyze">Extrair</button>
+                </div>
+                <div id="link-instructions" class="input-hint">
+                    <p>⚠️ <b>Nota de Segurança:</b> Devido a restrições do navegador (CORS), o Google Drive impede que
+                        ferramentas externas baixem arquivos diretamente.</p>
+                    <p><b>O que fazer:</b> Cole o link acima e clique em "Extrair" para obter o arquivo .pptx, então
+                        faça o upload no botão ao lado.</p>
+                </div>
+                <div id="export-link-container" class="hidden" style="margin-top: 20px; text-align: center;">
+                    <a id="direct-export-link" href="#" target="_blank" class="btn-secondary"
+                        style="display: inline-block; padding: 10px 20px; background: var(--bg); border: 1px solid var(--primary); border-radius: 8px; color: var(--primary); font-weight: 700; text-decoration: none;">
+                        📥 Baixar Arquivo para Análise
+                    </a>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <section id="loader" class="loader-container hidden">
+            <div class="spinner"></div>
+            <p>Analisando estrutura do arquivo, fontes e cores...</p>
+        </section>
+
+        <section id="results" class="results-container hidden">
+            <div class="results-header">
+                <h2>Resultado da Análise</h2>
+                <div class="score-badge" id="final-score-badge">0.0</div>
+            </div>
+
+            <div class="results-grid">
+                <!-- Score Card -->
+                <div class="result-card score-summary">
+                    <h3>Avaliação Geral</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="scoreChart"></canvas>
+                    </div>
+                    <p id="score-commentary" class="commentary"></p>
+                </div>
+
+                <!-- Fonts Card -->
+                <div class="result-card">
+                    <div class="card-header">
+                        <span class="card-icon">🔤</span>
+                        <h3>Tipografia</h3>
+                    </div>
+                    <div class="analysis-items" id="font-list">
+                        <!-- Data will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Colors Card -->
+                <div class="result-card">
+                    <div class="card-header">
+                        <span class="card-icon">🎨</span>
+                        <h3>Cores e Contraste</h3>
+                    </div>
+                    <div class="color-palette" id="color-list">
+                        <!-- Data will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Images Card -->
+                <div class="result-card">
+                    <div class="card-header">
+                        <span class="card-icon">🖼️</span>
+                        <h3>Imagens e Mídia</h3>
+                    </div>
+                    <div class="analysis-items" id="image-stats">
+                        <!-- Data will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-by-slide-report">
+                <h2>Análise por Slide</h2>
+                <div id="slide-results-list" class="slide-list">
+                    <!-- Slides will be injected here -->
+                </div>
+            </div>
+
+            <div class="detailed-report">
+                <h3>Sugestões de Melhoria</h3>
+                <ul id="suggestions-list"></ul>
+            </div>
+        </section>
+
+        <section id="rules" class="rules-preview">
+            <h3>Baseado nas Regras Definidas</h3>
+            <div class="rules-card">
+                <p>Esta análise segue criteriosamente o documento <code>rules.md</code>, avaliando harmonia tipográfica,
+                    acessibilidade cromática e integridade visual.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 PPTX Scan Pro - Sistema de Auditoria de Design</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
